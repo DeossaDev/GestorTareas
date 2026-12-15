@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/GestorTareas.Tests/GestorTareas.Tests.csproj" />
+  </Folder>
+  <Project Path="GestorTareas.Application/GestorTareas.Application.csproj" />
+  <Project Path="GestorTareas.Client/GestorTareas.Client.csproj" />
+  <Project Path="GestorTareas.Domain/GestorTareas.Domain.csproj" />
+  <Project Path="GestorTareas.Infrastructure/GestorTareas.Infrastructure.csproj" />
+  <Project Path="GestorTareas.Web/GestorTareas.Web.csproj" />
+</Solution>
