@@ -1,3 +1,23 @@
 ﻿@inherits LayoutComponentBase
 
-@Body
+<div>
+    <nav style="background-color: #1a1a1a; padding: 1rem 2rem; display: flex; gap: 1.5rem; align-items: center;">
+        <strong style="color: #ffc107; font-size: 1.2rem;">GestorTareas</strong>
+
+        <NavLink href="" Match="NavLinkMatch.All" style="color: white; text-decoration: none;">
+            Inicio
+        </NavLink>
+
+        <NavLink href="tareas" style="color: white; text-decoration: none;">
+            Mis Tareas (Bryan)
+        </NavLink>
+
+        <NavLink href="categorias" style="color: white; text-decoration: none;">
+            Categorías (Yorman)
+        </NavLink>
+    </nav>
+
+    <main style="padding: 2rem;">
+        @Body
+    </main>
+</div>

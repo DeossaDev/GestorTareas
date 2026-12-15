@@ -16,4 +16,8 @@
     <ProjectReference Include="..\GestorTareas.Domain\GestorTareas.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Components\" />
+  </ItemGroup>
+
 </Project>
