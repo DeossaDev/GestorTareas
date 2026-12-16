@@ -85,18 +85,3 @@
         </div>
     </div>
 </section>
-
-@code {
-    [Inject]
-    private NavigationManager Navigation { get; set; } = default!;
-
-    private void GoViewTasks()
-    {
-        Navigation.NavigateTo("tareas");
-    }
-
-    private void GoToCreateTask()
-    {
-        Navigation.NavigateTo("tareas/crear");
-    }
-}
