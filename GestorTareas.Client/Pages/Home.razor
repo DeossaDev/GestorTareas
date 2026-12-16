@@ -1,7 +1,102 @@
-﻿@page "/"
+﻿@*
+    ===== PAGINA DE INICIO =====
+    GestorTareas.Client/Pages/Home.razor
 
-<PageTitle>Home</PageTitle>
+    Renderiza información básica del App y sus acciones principales.
+*@
 
-<h1>Hello, world!</h1>
+@page "/"
 
-Welcome to your new app.
+@* SECCION 1: Información básica de la App *@
+<section class="mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold mb-3">
+                GestorTareas
+            </h1>
+
+            <p class="lead text-secondary mb-0">
+                Organiza y administra tus tareas desde un solo lugar.
+                Registra tus actividades, consulta tus pendientes
+                y mantén el control de tus tareas fácilmente.
+            </p>
+        </div>
+    </div>
+</section>
+
+@* SECCION 2: Acciones principales de la App *@
+<section aria-labelledby="acciones-title">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2 id="acciones-title" class="h4 fw-semibold">
+                ¿Qué deseas hacer?
+            </h2>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        @*
+            - Consultar tareas:
+            <href="tareas"> Ruta hacia la vista de 'Consultar tareas'
+        *@
+        <div class="col-12 col-md-6">
+            <div class="card h-100 text-decoration-none text-body">
+
+                <div class="card-body">
+                    <h3 class="card-title h5 fw-semibold">
+                        Consultar tareas
+                    </h3>
+
+                    <p class="card-text text-secondary mb-0">
+                        Visualiza y administra las tareas que has registrado.
+                    </p>
+
+                    <AppButton Text="Consultar tareas"
+                               Variant="primary"
+                               OnClick="GoViewTasks" />
+                </div>
+
+            </div>
+        </div>
+
+        @*
+            - Crear tarea:
+            <href="tareas/crear"> Ruta hacia la vista de 'Crear tarea'
+        *@
+        <div class="col-12 col-md-6">
+            <div class="card h-100 text-decoration-none text-body">
+
+                <div class="card-body">
+                    <h3 class="card-title h5 fw-semibold">
+                        Crear tarea
+                    </h3>
+
+                    <p class="card-text text-secondary mb-0">
+                        Registra una nueva tarea y define sus detalles.
+                    </p>
+
+                    <AppButton Text="Crear tarea"
+                               Variant="primary"
+                               OnClick="GoToCreateTask" />
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    private void GoViewTasks()
+    {
+        Navigation.NavigateTo("tareas");
+    }
+
+    private void GoToCreateTask()
+    {
+        Navigation.NavigateTo("tareas/crear");
+    }
+}
