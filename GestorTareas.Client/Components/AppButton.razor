@@ -1,0 +1,47 @@
+﻿@*
+    ===== AppButton.blazor =====
+    Botón reutilizable para:
+    - Formularios
+    - Etc, jajaja
+*@
+
+@* Construcción HTML del botón *@
+<button type="@Type"
+		class="@($"btn btn-{Variant}")"
+		disabled="@Disabled"
+		@onclick="OnClick">
+
+    @* Contenido personalizado *@
+	@if (ChildContent is not null)
+	{
+		@ChildContent
+	}
+	else
+	{
+		@Text
+	}
+</button>
+
+@*
+    Lógica del botón:
+    Se inicializan los atributos-variables del botón
+*@
+@code {
+    [Parameter]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Variant { get; set; } = "primary";
+
+    [Parameter]
+    public string Type { get; set; } = "button";
+
+    [Parameter]
+    public bool Disabled { get; set; } = false;
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

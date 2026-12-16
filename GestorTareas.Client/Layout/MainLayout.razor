@@ -1,23 +1,61 @@
 ﻿@inherits LayoutComponentBase
 
-<div>
-    <nav style="background-color: #1a1a1a; padding: 1rem 2rem; display: flex; gap: 1.5rem; align-items: center;">
-        <strong style="color: #ffc107; font-size: 1.2rem;">GestorTareas</strong>
+<div class="d-flex flex-column min-vh-100">
 
-        <NavLink href="" Match="NavLinkMatch.All" style="color: white; text-decoration: none;">
-            Inicio
-        </NavLink>
+    <!-- Navegación principal -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <!-- Identidad de la app / Logo -->
+                <a class="navbar-brand fw-bold" href="/">
+                    Gestor Tareas
+                </a>
 
-        <NavLink href="tareas" style="color: white; text-decoration: none;">
-            Mis Tareas (Bryan)
-        </NavLink>
+                <!-- Botón para dispositivos móviles -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarContent"
+                        aria-controls="navbarContent"
+                        aria-expanded="false"
+                        aria-label="Mostrar navegación">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-        <NavLink href="categorias" style="color: white; text-decoration: none;">
-            Categorías (Yorman)
-        </NavLink>
-    </nav>
+                <!-- Enlaces de navegación -->
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <div class="navbar-nav ms-auto">
+                        <NavLink href=""
+                                Match="NavLinkMatch.All"
+                                class="nav-link"
+                                activeClass="active">
+                            Inicio
+                        </NavLink>
 
-    <main style="padding: 2rem;">
-        @Body
+                        <NavLink href="tareas"
+                                 class="nav-link"
+                                 activeClass="active">
+                            Tareas
+                        </NavLink>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenido de cada página -->
+    <main class="flex-grow-1 py-4">
+        <div class="container">
+            @Body
+        </div>
     </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-dark text-white py-3 mt-auto">
+        <div class="container text-center">
+            <small class="text-white-50">
+                GestorTareas &copy; 2026
+            </small>
+        </div>
+    </footer>
 </div>
