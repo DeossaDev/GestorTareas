@@ -1,0 +1,59 @@
+﻿@*
+	===== CreateTask.razor =====
+	GestorTareas.Client/Pages/Tasks/CreateTask.razor
+
+	Formulario para crear/editar una tarea
+*@
+
+@page "/tareas/crear"
+
+<div class="mb-4">
+	<NavLink href="tareas"
+			 class="text-decoration-none text-secondary">
+			 <i class="bi bi-arrow-left me-2"></i>
+	</NavLink>
+
+	<h1 class="h3 fw-bold mt-3 mb-2">
+		Crear tarea
+	</h1>
+
+	<p class="text-secondary mb-0">
+		Completa la información para registrar una nueva tarea.
+	</p>
+</div>
+
+<div class="row">
+	<div class="col-12 col-lg-8">
+		<div class="mb-3">
+			<label for="title" class="form-label">
+				Título
+			</label>
+			<input type="text"
+				   id="title"
+				   class="form-control"
+				   placeholder="Ej. Dejar de Cacorrear"/>
+		</div>
+
+		<div class="mb-3">
+			<label for="description" class="form-label">
+				Descripción
+			</label>
+			<textarea id="description"
+					  class="form-control"
+					  rows="4"
+					  placeholder="Describe brevemente la tarea..."></textarea>
+		</div>
+
+		<div class="mb-3">
+			<label for="deadline" class="form-label">
+				Fecha límite
+			</label>
+			<input type="date"
+				   id="deadline"
+				   class="form-control" />
+
+				   <AppButton Text="Crear Tarea"
+                               Variant="primary" />
+		</div>
+	</div>
+</div>

@@ -13,8 +13,8 @@ builder.Services.AddScoped<ITareaRepository>(_ =>
 
 var app = builder.Build();
 
-app.UseBlazorFrameworkFiles();
-app.UseStaticFiles();
+// Sirve los archivos del Client (incluidos los .razor.js), como collectstatic en Django
+app.MapStaticAssets();
 //Map: Mapear es para conectar una URL con una view
 
 //CREAR
@@ -43,6 +43,8 @@ app.MapDelete("/api/tareas/{id:int}", async (int id, ITareaRepository repo) =>
     }
     return Results.Ok("Tarea eliminada correctamente!!");
 });
+
+//MOSTRAR TODAS LAS TAREAS
 //El GET no lleva ningun DTO, el cliente no nos enviara nada, sera al reves.
 app.MapGet("/api/tareas", async (String? busqueda, bool? completada, ITareaRepository repo) =>
 {

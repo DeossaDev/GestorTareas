@@ -1,0 +1,415 @@
+.pagina-404 ::selection {
+    background: #cfe0ff;
+}
+
+.pagina-404 :focus-visible:not(h1) {
+    outline: 3px solid var(--acento);
+    outline-offset: 3px;
+}
+
+.pagina-404 {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --tinta: #17202e;
+    --tinta-suave: #556070;
+    --borde: #dde2ea;
+    --fondo: #f3f5f8;
+    --acento: #0d6efd;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 3rem;
+    min-height: 70vh;
+    color: var(--tinta);
+}
+
+/* ---------- Texto ---------- */
+
+.codigo {
+    display: flex;
+    align-items: center;
+    gap: 0.04em;
+    margin: 0 0 1rem;
+    font-size: clamp(6.5rem, 14vw, 11rem);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.codigo svg {
+    width: 0.76em;
+    height: 0.76em;
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+
+h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+/* FocusOnNavigate enfoca el h1; no es interactivo, así que no necesita contorno */
+h1:focus {
+    outline: none;
+}
+
+.mensaje {
+    margin: 0 0 1.5rem;
+    color: var(--tinta-suave);
+    font-size: 1.05rem;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.boton {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 1.25rem;
+    border: 1px solid var(--borde);
+    border-radius: 0.6rem;
+    background: #fff;
+    color: var(--tinta);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+.boton.principal {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: #fff;
+}
+
+.boton:active {
+    transform: scale(0.97);
+}
+
+/* ---------- Tablero ---------- */
+
+.tablero {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: var(--fondo);
+}
+
+.columna {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 21rem;
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--tinta-suave);
+}
+
+.tarjeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 5rem;
+    padding: 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.contador {
+    min-width: 1.6rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: #e2e7ef;
+    text-align: center;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.titulo small {
+    display: block;
+    color: #8a5300;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.titulo {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* touch-action: none evita que el dedo desplace la página al arrastrar */
+.arrastrable {
+    position: relative;
+    z-index: 1;
+    font-weight: 600;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    border-color: var(--acento);
+}
+
+.aterrizada {
+    border-color: var(--borde);
+    cursor: default;
+}
+
+/* Una tarea ya hecha no se puede arrastrar */
+.aterrizada .agarre {
+    visibility: hidden;
+}
+
+.levantada {
+    border-color: transparent;
+    cursor: grabbing;
+    box-shadow: 0 16px 32px rgba(23, 32, 46, 0.16);
+}
+
+.casilla {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 2px solid var(--acento);
+    border-radius: 0.45rem;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+/* Amplía el área táctil a 44px sin agrandar la casilla */
+.casilla::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+}
+
+.casilla:active {
+    transform: scale(0.9);
+}
+
+.casilla svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.agarre {
+    flex: none;
+    width: 0.75rem;
+    height: 1.125rem;
+    fill: #8791a3;
+}
+
+.bloqueada {
+    background: transparent;
+    border-style: dashed;
+}
+
+.bloqueada code {
+    color: var(--tinta);
+}
+
+.etiqueta {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: #ffe9c2;
+    color: #7a4800;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.destino {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 5rem;
+    border: 2px dashed #b9c2d0;
+    border-radius: 0.75rem;
+    color: var(--tinta-suave);
+    font-size: 0.9rem;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.destino::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #cfe0ff;
+    opacity: var(--cerca, 0);
+}
+
+.destino.encima {
+    border-color: var(--acento);
+    background: #e3eeff;
+}
+
+.hecha .titulo {
+    color: var(--tinta-suave);
+    text-decoration: line-through;
+}
+
+/* ---------- Tarea completada: el único gran momento de la página ---------- */
+
+.cero rect {
+    stroke-dasharray: 1;
+    transition: fill 300ms ease 350ms;
+}
+
+.codigo path,
+.casilla path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    /* opacity evita que la punta redondeada se vea antes de tiempo */
+    opacity: 0;
+    transition: stroke-dashoffset 400ms var(--ease-out), opacity 100ms linear;
+}
+
+.completada .codigo path,
+.completada .casilla path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+}
+
+.completada .casilla {
+    background: var(--acento);
+    transition-delay: 250ms;
+}
+
+.completada .casilla path {
+    transition-delay: 300ms;
+}
+
+/* La casilla gigante se rellena, se dibuja el chulo en blanco y rebota una vez */
+.completada .cero {
+    animation: celebrar 600ms var(--ease-out) 400ms;
+}
+
+.completada .cero rect {
+    fill: var(--acento);
+}
+
+.completada .codigo path {
+    stroke: #fff;
+    transition-delay: 550ms;
+}
+
+@keyframes celebrar {
+    40% {
+        transform: scale(1.16) rotate(-6deg);
+    }
+}
+
+/* ---------- Entrada: la casilla se dibuja, el resto aparece sin protagonismo ---------- */
+
+.cero rect {
+    animation: trazar 800ms var(--ease-out) 150ms backwards;
+}
+
+.intro, .tablero {
+    animation: entrar 500ms var(--ease-out) backwards;
+}
+
+.tablero {
+    animation-delay: 120ms;
+}
+
+@keyframes trazar {
+    from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+}
+
+@keyframes entrar {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .boton:hover {
+        background: var(--fondo);
+    }
+
+    .boton.principal:hover {
+        background: #0b5ed7;
+    }
+
+    .casilla:hover {
+        background: #e3eeff;
+    }
+}
+
+@media (max-width: 991px) {
+    .pagina-404 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .tablero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .columna {
+        min-height: 0;
+        gap: 0.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intro, .tablero {
+        animation-name: aparecer;
+    }
+
+    .cero rect,
+    .completada .cero {
+        animation: none;
+    }
+
+    .boton, .casilla {
+        transition-property: background-color;
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
+}
