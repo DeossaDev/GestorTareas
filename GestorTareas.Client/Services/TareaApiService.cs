@@ -24,4 +24,10 @@ public class TareaApiService
     {
         return await _http.GetFromJsonAsync<List<Tarea>>("/api/tareas") ?? [];
     }
+
+    public async Task<bool> EliminarAsync(int id)
+    {
+        var respuesta = await _http.DeleteAsync($"api/tareas/{id}");
+        return respuesta.IsSuccessStatusCode;
+    }
 }

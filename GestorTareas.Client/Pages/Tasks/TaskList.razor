@@ -25,15 +25,90 @@ else
                     <div class="card-body">
                         <h5 class="card-title fw-semibold">@tarea.Titulo</h5>
                         <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
+
                         @if (tarea.FechaLimite.HasValue)
                         {
-                            <small class="text-muted">
+                            <small class="text-muted d-block mb-3">
                                 Fecha límite: @tarea.FechaLimite.Value.ToString("dd/MM/yyyy")
                             </small>
                         }
+
+                        <AppButton Text="Eliminar"
+                                   Variant="danger"
+                                   OnClick="() => AbrirModalEliminar(tarea)"/>
                     </div>
                 </div>
             </div>
         }
     </div>
+}
+
+@if (MostrarModalEliminar && TareaSeleccionada is not null)
+{
+    <div class="modal d-block"
+         tabindex="-1"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalEliminarTitulo">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEliminarTitulo">
+                        Confirmar eliminación
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Cerrar"
+                            disabled="@Eliminando"
+                            @onclick="CancelarEliminacion">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        ¿Estás seguro de que deseas eliminar la tarea
+                        <strong>@TareaSeleccionada.Titulo</strong>?
+                    </p>
+
+                    <p class="text-secondary mb-0">
+                        Esta acción no se puede deshacer.
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(ErrorEliminacion))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0" role="alert">
+                            @ErrorEliminacion
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <AppButton Text="Cancelar"
+                               Variant="secondary"
+                               Disabled="@Eliminando"
+                               OnClick="CancelarEliminacion"/>
+
+                    <AppButton Text="Eliminar tarea"
+                                Variant="primary"
+                                Disabled="@Eliminando"
+                                OnClick="ConfirmarEliminacionAsync">
+                                @if (Eliminando)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"
+                                          aria-hidden="true"></span>
+                                }
+                                else
+                                {
+                                    <span>Eliminar tarea</span>
+                                }
+                            </AppButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
 }
