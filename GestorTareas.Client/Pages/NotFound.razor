@@ -1,5 +1,111 @@
-﻿@page "/not-found"
+@page "/not-found"
 @layout MainLayout
+@implements IAsyncDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<h3>Not Found</h3>
-<p>Sorry, the content you are looking for does not exist.</p>
+<PageTitle>404 · Página no encontrada</PageTitle>
+
+<section class="pagina-404 @(completada ? "completada" : null)">
+    <div class="intro">
+        @* El cero del 404 es una casilla: se marca al completar la tarea *@
+        <p class="codigo" role="img" aria-label="Error 404">
+            <span aria-hidden="true">4</span>
+            <svg class="cero" viewBox="0 0 100 100" aria-hidden="true">
+                <rect x="9" y="9" width="82" height="82" rx="22" pathLength="1" />
+                <path pathLength="1" d="M29 52 L44 67 L72 36" />
+            </svg>
+            <span aria-hidden="true">4</span>
+        </p>
+
+        <h1>Esta página no está en la lista</h1>
+        <p class="mensaje" role="status">
+            @(completada ? "Listo. Volviendo al inicio…" : "Arrastra la tarea a Hechas, o márcala, para volver al inicio.")
+        </p>
+
+        <div class="acciones">
+            <a class="boton principal" href="">Ir al inicio</a>
+            <button type="button" class="boton" @onclick="VolverAsync">Volver atrás</button>
+        </div>
+    </div>
+
+    <div class="tablero" @ref="tablero">
+        <div class="columna">
+            <h2>Pendientes <span class="contador">@(completada ? 1 : 2)</span></h2>
+
+            <div class="tarjeta arrastrable">
+                <button type="button" class="casilla" aria-label="Completar: volver al inicio">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M3 8.5 L6.5 12 L13 4.5" /></svg>
+                </button>
+                <span class="titulo">
+                    Volver al inicio
+                    <small>Vence hoy</small>
+                </span>
+                <svg class="agarre" viewBox="0 0 12 18" aria-hidden="true">
+                    <circle cx="3" cy="3" r="1.5" /><circle cx="9" cy="3" r="1.5" />
+                    <circle cx="3" cy="9" r="1.5" /><circle cx="9" cy="9" r="1.5" />
+                    <circle cx="3" cy="15" r="1.5" /><circle cx="9" cy="15" r="1.5" />
+                </svg>
+            </div>
+
+            <div class="tarjeta bloqueada">
+                <span class="titulo">Encontrar <code>/@RutaSolicitada</code></span>
+                <span class="etiqueta">No existe</span>
+            </div>
+        </div>
+
+        <div class="columna">
+            <h2>Hechas <span class="contador">@(completada ? 2 : 1)</span></h2>
+            <div class="destino"><span>Suelta aquí</span></div>
+            <div class="tarjeta hecha">
+                <span class="titulo">Abrir Gestor de Tareas</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private ElementReference tablero;
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<NotFound>? referencia;
+    private bool completada;
+    private bool descartada;
+
+    private string RutaSolicitada => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    // El JS se conecta cuando el HTML ya existe en pantalla
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./Pages/NotFound.razor.js");
+        referencia = DotNetObjectReference.Create(this);
+        await modulo.InvokeVoidAsync("activar", tablero, referencia);
+    }
+
+    // La llama el JS cuando la tarjeta llega a "Hechas"
+    [JSInvokable]
+    public async Task Completar()
+    {
+        if (completada) return;
+
+        completada = true;
+        StateHasChanged();
+        // Tiempo para ver cómo se completa la tarea antes de salir
+        await Task.Delay(1500);
+
+        if (!descartada) Navigation.NavigateTo("");
+    }
+
+    private async Task VolverAsync()
+    {
+        if (modulo is not null) await modulo.InvokeVoidAsync("volver");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        descartada = true;
+        referencia?.Dispose();
+        if (modulo is not null) await modulo.DisposeAsync();
+    }
+}

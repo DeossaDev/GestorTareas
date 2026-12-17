@@ -15,17 +15,53 @@
 
         <!-- Estilos propios -->
         <link rel="stylesheet" href="css/app.css" />
+        <!-- Estilos de los archivos .razor.css -->
+        <link rel="stylesheet" href="GestorTareas.Client.styles.css" />
 
         <script type="importmap"></script>
     </head>
     <body>
         <!-- Contenedor principal de Blazor -->
         <div id="app">
-            <svg class="loading-progress">
-                <circle r="40%" cx="50%" cy="50%" />
-                <circle r="40%" cx="50%" cy="50%" />
-            </svg>
-            <div class="loading-progress-text"></div>
+            <!-- Skeleton: Blazor lo reemplaza cuando termina de cargar -->
+            <div class="d-flex flex-column min-vh-100" role="status">
+                <span class="visually-hidden">Cargando Gestor de Tareas…</span>
+
+                <div class="placeholder-glow d-flex flex-column flex-grow-1" aria-hidden="true">
+                    <div class="navbar navbar-dark bg-dark">
+                        <div class="container">
+                            <span class="navbar-brand fw-bold">Gestor Tareas</span>
+                        </div>
+                    </div>
+
+                    <div class="container py-4">
+                        <h1><span class="placeholder col-6 col-md-3"></span></h1>
+                        <p class="mb-4">
+                            <span class="placeholder col-12 col-md-9"></span>
+                            <span class="placeholder col-8 col-md-4"></span>
+                        </p>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card card-body">
+                                    <h5><span class="placeholder col-5"></span></h5>
+                                    <p><span class="placeholder col-10"></span></p>
+                                    <span class="placeholder col-4 py-3 rounded"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card card-body">
+                                    <h5><span class="placeholder col-4"></span></h5>
+                                    <p><span class="placeholder col-8"></span></p>
+                                    <span class="placeholder col-4 py-3 rounded"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-dark py-4 mt-auto"></div>
+                </div>
+            </div>
         </div>
 
         <!-- Interfaz de errores -->

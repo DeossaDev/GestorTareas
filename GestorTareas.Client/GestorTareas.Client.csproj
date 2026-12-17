@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GestorTareas.Application\GestorTareas.Application.csproj" />
     <ProjectReference Include="..\GestorTareas.Domain\GestorTareas.Domain.csproj" />
   </ItemGroup>
 
