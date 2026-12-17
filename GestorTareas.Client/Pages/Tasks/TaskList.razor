@@ -25,12 +25,24 @@ else
                     <div class="card-body">
                         <h5 class="card-title fw-semibold">@tarea.Titulo</h5>
                         <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
+
                         @if (tarea.FechaLimite.HasValue)
                         {
-                            <small class="text-muted">
+                            <small class="text-muted d-block mb-3">
                                 Fecha límite: @tarea.FechaLimite.Value.ToString("dd/MM/yyyy")
                             </small>
                         }
+
+                        <div class="d-flex gap-2 mt-2">
+                            @* Botón eliminar *@
+                            <AppButton Text="Eliminar Tarea"
+                                       Variant="danger" />
+
+                            @* Botón actualizar: te lleva al formulario con el Id de esta tarea *@
+                            <AppButton Text="Actualizar Tarea"
+                                       Variant="secondary"
+                                       OnClick="@(() => Navigation.NavigateTo($"/tareas/editar/{tarea.Id}"))" />
+                        </div>
                     </div>
                 </div>
             </div>

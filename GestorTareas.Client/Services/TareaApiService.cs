@@ -14,9 +14,9 @@ public class TareaApiService
         _http = http;
     }
 
-    public async Task<bool> CrearAsync(CrearTareaRequest request)
-    {
-        var respuesta = await _http.PostAsJsonAsync("api/tareas", request);
+    public async Task<bool> CrearAsync(CrearTareaRequest NuevaTarea)
+    {   //Convierte mi objeto Request(Titulo,Descripcion,FechaLimite) A JSON y lo envia
+        var respuesta = await _http.PostAsJsonAsync("api/tareas", NuevaTarea);
         return respuesta.IsSuccessStatusCode;
     }
 
@@ -24,4 +24,16 @@ public class TareaApiService
     {
         return await _http.GetFromJsonAsync<List<Tarea>>("/api/tareas") ?? [];
     }
+
+    public async Task<bool> ActualizarAsync(int id, ActualizarTareaRequest TareaEditada)
+    {
+        var respuesta = await _http.PutAsJsonAsync($"api/tareas/{id}", TareaEditada);
+        return respuesta.IsSuccessStatusCode;
+    }
+
+    public async Task<TareaDto?> ObtenerPorIdAsync(int id)
+    {
+        return await _http.GetFromJsonAsync<TareaDto>($"api/tareas/{id}");
+    }
+
 }

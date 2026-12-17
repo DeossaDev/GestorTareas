@@ -219,7 +219,7 @@ h2 {
     height: 1rem;
     fill: none;
     stroke: #fff;
-    stroke-width: 2.5;
+    stroke-width: 2.5px;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
