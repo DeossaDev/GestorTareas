@@ -1,5 +1,5 @@
-﻿using Gestor.Tareas.Domain.Entities;
-namespace Gestor.Tareas.Application.Interfaces;
+﻿using GestorTareas.Domain.Entities;
+namespace GestorTareas.Application.Interfaces;
 
 // 3. Creamos las interfaces los "Contratos" Toda clase que herede de esta interfaz esta en la obligacion de usar sus metodos
 

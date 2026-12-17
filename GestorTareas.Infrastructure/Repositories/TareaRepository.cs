@@ -1,6 +1,6 @@
 ﻿using Dapper;
-using Gestor.Tareas.Application.Interfaces;
-using Gestor.Tareas.Domain.Entities;
+using GestorTareas.Application.Interfaces;
+using GestorTareas.Domain.Entities;
 using Microsoft.Data.Sqlite;
 
 namespace GestorTareas.Infrastructure.Repositories;

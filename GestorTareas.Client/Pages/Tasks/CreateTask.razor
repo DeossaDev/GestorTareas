@@ -28,7 +28,7 @@
 			<label for="title" class="form-label">
 				Título
 			</label>
-			<input type="text"
+			<input type="text" @bind="Nombre"
 				   id="title"
 				   class="form-control"
 				   placeholder="Ej. Dejar de Cacorrear"/>
@@ -38,7 +38,7 @@
 			<label for="description" class="form-label">
 				Descripción
 			</label>
-			<textarea id="description"
+			<textarea id="description" @bind="Descripcion"
 					  class="form-control"
 					  rows="4"
 					  placeholder="Describe brevemente la tarea..."></textarea>
@@ -48,12 +48,13 @@
 			<label for="deadline" class="form-label">
 				Fecha límite
 			</label>
-			<input type="date"
+			<input type="date" @bind="FechaLimite"
 				   id="deadline"
 				   class="form-control" />
 
 				   <AppButton Text="Crear Tarea"
-                               Variant="primary" />
+                               Variant="primary"
+                               OnClick="CrearTarea"/>
 		</div>
 	</div>
 </div>

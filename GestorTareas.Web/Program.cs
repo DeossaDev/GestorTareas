@@ -1,6 +1,6 @@
-using Gestor.Tareas.Application.Interfaces;
-using Gestor.Tareas.Domain.Entities;
-using GestorTareas.Application.DTOs;
+using GestorTareas.Application.Interfaces;
+using GestorTareas.Domain.Entities;
+using GestorTareas.Domain.DTOs;
 using GestorTareas.Infrastructure.Repositories;
 
 //6. Configuracion del program

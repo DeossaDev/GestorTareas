@@ -1,4 +1,4 @@
-﻿namespace Gestor.Tareas.Domain.Entities;
+﻿namespace GestorTareas.Domain.Entities;
 
 // 1. Lo primero es crear una Entidad. Similar a DJANGO solo que aca solo creamos sus propiedades
 

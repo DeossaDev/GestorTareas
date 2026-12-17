@@ -1,0 +1,39 @@
+﻿@page "/tareas"
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Mis tareas</h1>
+    <NavLink href="tareas/crear" class="btn btn-primary">
+        Crear tarea
+    </NavLink>
+</div>
+
+@if (Cargando)
+{
+    <p class="text-secondary">Cargando tareas...</p>
+}
+else if (Tareas.Count == 0)
+{
+    <p class="text-secondary">No hay tareas registradas todavía.</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var tarea in Tareas)
+        {
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title fw-semibold">@tarea.Titulo</h5>
+                        <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
+                        @if (tarea.FechaLimite.HasValue)
+                        {
+                            <small class="text-muted">
+                                Fecha límite: @tarea.FechaLimite.Value.ToString("dd/MM/yyyy")
+                            </small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
