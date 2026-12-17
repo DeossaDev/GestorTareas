@@ -4,23 +4,23 @@
 //Es equivalente a cuando en Django haciamos un Context para mandar datos de plantilla en plantilla
 public record TareaDto(
     int Id,
-    string Nombre,
+    string Titulo,
     string Descripcion,
     DateTime? FechaLimite,
-    bool Completado
+    bool Completada
     );  
 
 public record CrearTareaRequest(
-    string Nombre,
+    string Titulo,
     string? Descripcion,
     DateTime? FechaLimite
     );
 
 public record ActualizarTareaRequest(
-    string Nombre,
+    string Titulo,
     string? Descripcion,
     DateTime? FechaLimite,
-    bool Completado
+    bool Completada
     );
 
 

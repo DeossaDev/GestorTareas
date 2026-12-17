@@ -6,19 +6,26 @@
 *@
 
 @page "/tareas/crear"
+@page "/tareas/editar/{Id:int}"
+
+@*
+	Este es unicamente el formulario, toda su logica va por detras
+*@
 
 <div class="mb-4">
 	<NavLink href="tareas"
 			 class="text-decoration-none text-secondary">
-			 <i class="bi bi-arrow-left me-2"></i>
+		<i class="bi bi-arrow-left me-2"></i>
 	</NavLink>
 
+	@* 1. Título dinámico *@
 	<h1 class="h3 fw-bold mt-3 mb-2">
-		Crear tarea
+		@(EsEdicion ? "Editar tarea" : "Crear tarea")
 	</h1>
 
+	@* 2. Subtítulo dinámico *@
 	<p class="text-secondary mb-0">
-		Completa la información para registrar una nueva tarea.
+		@(EsEdicion ? "Modifica la información de la tarea seleccionada." : "Completa la información para registrar una nueva tarea.")
 	</p>
 </div>
 
@@ -28,16 +35,20 @@
 			<label for="title" class="form-label">
 				Título
 			</label>
-			<input type="text" @bind="Nombre"
+			@* 3. El campo se llama Titulo en todo el proyecto *@
+			<input type="text" @bind="Titulo"
 				   id="title"
 				   class="form-control"
-				   placeholder="Ej. Dejar de Cacorrear"/>
+				   placeholder="Ej. Dejar de Cacorrear" />
 		</div>
 
 		<div class="mb-3">
 			<label for="description" class="form-label">
 				Descripción
 			</label>
+			@*
+				El @bind es similar a el name "" en Django tiene que ser identico a la propiedad de CreateTask.razor.cs()
+			*@
 			<textarea id="description" @bind="Descripcion"
 					  class="form-control"
 					  rows="4"
@@ -51,10 +62,11 @@
 			<input type="date" @bind="FechaLimite"
 				   id="deadline"
 				   class="form-control" />
-
-				   <AppButton Text="Crear Tarea"
-                               Variant="primary"
-                               OnClick="CrearTarea"/>
 		</div>
+
+		@* 4. Botón dinámico y apuntando a GuardarTarea *@
+		<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear Tarea")"
+				   Variant="primary"
+				   OnClick="GuardarTarea" />
 	</div>
 </div>

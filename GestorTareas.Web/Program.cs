@@ -22,7 +22,7 @@ app.MapPost("/api/tareas", async (CrearTareaRequest request, ITareaRepository re
 {
     var nuevaTarea = new Tarea
     {
-        Titulo = request.Nombre, // <-- Asegúrate de que en TareaDtos.cs se llame Titulo con T mayúscula
+        Titulo = request.Titulo, // <-- Asegúrate de que en TareaDtos.cs se llame Titulo con T mayúscula
         Descripcion = request.Descripcion,
         FechaLimite = request.FechaLimite,
         Completada = false
@@ -53,7 +53,37 @@ app.MapGet("/api/tareas", async (String? busqueda, bool? completada, ITareaRepos
 
 });
 
+//MOSTRAR UNA SOLA TAREA POR ID (para rellenar el formulario al editar)
+app.MapGet("/api/tareas/{id:int}", async (int id, ITareaRepository repo) =>
+{
+    var tarea = await repo.ObtenerPorIdAsync(id);
+    if (tarea is null)
+    {
+        return Results.NotFound("No existe ninguna tarea con este Id :(");
+    }
+    return Results.Ok(tarea);
+});
 
+//ACTUALIZAR
+app.MapPut("/api/tareas/{id:int}", async (int id, ActualizarTareaRequest request, ITareaRepository repo) =>
+{
+    var tareaActualizada = new Tarea
+    {
+        Id = id,
+        Titulo = request.Titulo,
+        Descripcion = request.Descripcion,
+        FechaLimite = request.FechaLimite,
+        Completada = request.Completada
+    };
+
+    var actualizada = await repo.ActualizarAsync(tareaActualizada);
+    if (!actualizada)
+    {
+        return Results.NotFound("No existe ninguna tarea con este Id :(");
+    }
+
+    return Results.Ok("Tarea actualizada correctamente!!");
+});
 
 app.MapFallbackToFile("index.html");
 

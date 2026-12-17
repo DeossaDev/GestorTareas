@@ -33,9 +33,16 @@ else
                             </small>
                         }
 
-                        <AppButton Text="Eliminar"
-                                   Variant="danger"
-                                   OnClick="() => AbrirModalEliminar(tarea)"/>
+                        <div class="d-flex gap-2 mt-2">
+                            @* Botón eliminar *@
+                            <AppButton Text="Eliminar Tarea"
+                                       Variant="danger" />
+
+                            @* Botón actualizar: te lleva al formulario con el Id de esta tarea *@
+                            <AppButton Text="Actualizar Tarea"
+                                       Variant="secondary"
+                                       OnClick="@(() => Navigation.NavigateTo($"/tareas/editar/{tarea.Id}"))" />
+                        </div>
                     </div>
                 </div>
             </div>
