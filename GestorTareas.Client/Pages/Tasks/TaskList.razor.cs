@@ -8,6 +8,8 @@ public partial class TaskList
 {
     [Inject]
     private TareaApiService TareaService { get; set; } = default!;
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
 
     private List<Tarea> Tareas { get; set; } = [];
     private bool Cargando { get; set; } = true;
