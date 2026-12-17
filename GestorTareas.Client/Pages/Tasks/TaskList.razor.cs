@@ -20,10 +20,42 @@ public partial class TaskList
     private bool Eliminando { get; set; }
     private String? ErrorEliminacion { get; set; }
 
+    // Error al marcar/desmarcar una tarea como lista
+    private string? ErrorEstado { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         Tareas = await TareaService.ObtenerTodasAsync();
         Cargando = false;
+    }
+
+    // Actualiza la tarjeta al instante y revierte el cambio si el servidor falla
+    private async Task AlternarCompletadaAsync(Tarea tarea, bool completada)
+    {
+        ErrorEstado = null;
+        var anterior = tarea.Completada;
+        tarea.Completada = completada;
+
+        try
+        {
+            var cambiada = await TareaService.CambiarEstadoAsync(tarea.Id, completada);
+
+            if (!cambiada)
+            {
+                tarea.Completada = anterior;
+                ErrorEstado = "No se pudo cambiar el estado de la tarea. Es posible que ya no exista.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            tarea.Completada = anterior;
+            ErrorEstado = "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+        }
+        catch (TaskCanceledException)
+        {
+            tarea.Completada = anterior;
+            ErrorEstado = "La solicitud tardó demasiado. Inténtalo nuevamente.";
+        }
     }
 
     private void AbrirModalEliminar(Tarea tarea)

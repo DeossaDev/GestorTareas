@@ -7,6 +7,13 @@
     </NavLink>
 </div>
 
+@if (!string.IsNullOrWhiteSpace(ErrorEstado))
+{
+    <div class="alert alert-danger" role="alert">
+        @ErrorEstado
+    </div>
+}
+
 @if (Cargando)
 {
     <p class="text-secondary">Cargando tareas...</p>
@@ -23,7 +30,15 @@ else
             <div class="col-12 col-md-6">
                 <div class="card h-100">
                     <div class="card-body">
-                        <h5 class="card-title fw-semibold">@tarea.Titulo</h5>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h5 class="card-title fw-semibold @(tarea.Completada ? "text-decoration-line-through text-secondary" : "")">
+                                @tarea.Titulo
+                            </h5>
+                            @if (tarea.Completada)
+                            {
+                                <span class="badge text-bg-success">Lista</span>
+                            }
+                        </div>
                         <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
 
                         @if (tarea.FechaLimite.HasValue)
@@ -33,10 +48,23 @@ else
                             </small>
                         }
 
+                        @* Marcar como lista: @onchange recibe el nuevo valor del checkbox en e.Value *@
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="completada-@tarea.Id"
+                                   checked="@tarea.Completada"
+                                   @onchange="e => AlternarCompletadaAsync(tarea, (bool)e.Value!)" />
+                            <label class="form-check-label" for="completada-@tarea.Id">
+                                @(tarea.Completada ? "Lista" : "Marcar como lista")
+                            </label>
+                        </div>
+
                         <div class="d-flex gap-2 mt-2">
                             @* Botón eliminar *@
-                            <AppButton Text="Eliminar Tarea"
-                                       Variant="danger" />
+                            <AppButton Text="Eliminar"
+                                       Variant="danger"
+                                       OnClick="() => AbrirModalEliminar(tarea)" />
 
                             @* Botón actualizar: te lleva al formulario con el Id de esta tarea *@
                             <AppButton Text="Actualizar Tarea"

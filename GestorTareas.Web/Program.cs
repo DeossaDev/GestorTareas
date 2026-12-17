@@ -85,6 +85,19 @@ app.MapPut("/api/tareas/{id:int}", async (int id, ActualizarTareaRequest request
     return Results.Ok("Tarea actualizada correctamente!!");
 });
 
+//MARCAR COMO LISTA / DESMARCAR
+// PATCH = cambio parcial (solo un campo), a diferencia de PUT que reemplaza toda la tarea
+app.MapPatch("/api/tareas/{id:int}/estado", async (int id, CambiarEstadoRequest request, ITareaRepository repo) =>
+{
+    var cambiada = await repo.CambiarEstadoAsync(id, request.Completada);
+    if (!cambiada)
+    {
+        return Results.NotFound("No existe ninguna tarea con este Id :(");
+    }
+
+    return Results.Ok("Estado de la tarea actualizado correctamente!!");
+});
+
 app.MapFallbackToFile("index.html");
 
 app.Run();

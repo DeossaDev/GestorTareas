@@ -25,4 +25,9 @@ public record ActualizarTareaRequest(
 
 
 
+// Solo lleva el nuevo estado: marcar/desmarcar una tarea como lista
+public record CambiarEstadoRequest(
+    bool Completada
+    );
+
 //No se necesita DTO para eliminar, con el ID ya es suficiente 
