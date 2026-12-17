@@ -1,82 +1,102 @@
-﻿@page "/tareas"
+﻿@*
+    ===== PANTALLA UNICA =====
+    GestorTareas.Client/Pages/Tasks/TaskList.razor
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 fw-bold mb-0">Mis tareas</h1>
-    <NavLink href="tareas/crear" class="btn btn-primary">
-        Crear tarea
-    </NavLink>
-</div>
+    Izquierda: listado de tareas con sus acciones.
+    Derecha: formulario lateral (TaskForm) en modo crear o editar.
+*@
 
-@if (!string.IsNullOrWhiteSpace(ErrorEstado))
-{
-    <div class="alert alert-danger" role="alert">
-        @ErrorEstado
-    </div>
-}
+@page "/"
 
-@if (Cargando)
-{
-    <p class="text-secondary">Cargando tareas...</p>
-}
-else if (Tareas.Count == 0)
-{
-    <p class="text-secondary">No hay tareas registradas todavía.</p>
-}
-else
-{
-    <div class="row g-3">
-        @foreach (var tarea in Tareas)
+<div class="row g-4">
+
+    @* ===== Columna izquierda: listado ===== *@
+    <div class="col-12 col-lg-8">
+        <h1 class="h3 fw-bold mb-4">Mis tareas</h1>
+
+        @if (!string.IsNullOrWhiteSpace(ErrorEstado))
         {
-            <div class="col-12 col-md-6">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <h5 class="card-title fw-semibold @(tarea.Completada ? "text-decoration-line-through text-secondary" : "")">
-                                @tarea.Titulo
-                            </h5>
-                            @if (tarea.Completada)
-                            {
-                                <span class="badge text-bg-success">Lista</span>
-                            }
-                        </div>
-                        <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
+            <div class="alert alert-danger" role="alert">
+                @ErrorEstado
+            </div>
+        }
 
-                        @if (tarea.FechaLimite.HasValue)
-                        {
-                            <small class="text-muted d-block mb-3">
-                                Fecha límite: @tarea.FechaLimite.Value.ToString("dd/MM/yyyy")
-                            </small>
-                        }
+        @if (Cargando)
+        {
+            <p class="text-secondary">Cargando tareas...</p>
+        }
+        else if (Tareas.Count == 0)
+        {
+            <p class="text-secondary">No hay tareas registradas todavía.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var tarea in Tareas)
+                {
+                    <div class="col-12 col-xl-6" @key="tarea.Id">
+                        @* La tarjeta que se esta editando se resalta con borde *@
+                        <div class="card h-100 @(TareaEnEdicion?.Id == tarea.Id ? "border-primary" : "")">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h5 class="card-title fw-semibold @(tarea.Completada ? "text-decoration-line-through text-secondary" : "")">
+                                        @tarea.Titulo
+                                    </h5>
+                                    @if (tarea.Completada)
+                                    {
+                                        <span class="badge text-bg-success">Lista</span>
+                                    }
+                                </div>
+                                <p class="card-text text-secondary mb-2">@tarea.Descripcion</p>
 
-                        @* Marcar como lista: @onchange recibe el nuevo valor del checkbox en e.Value *@
-                        <div class="form-check mb-3">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   id="completada-@tarea.Id"
-                                   checked="@tarea.Completada"
-                                   @onchange="e => AlternarCompletadaAsync(tarea, (bool)e.Value!)" />
-                            <label class="form-check-label" for="completada-@tarea.Id">
-                                @(tarea.Completada ? "Lista" : "Marcar como lista")
-                            </label>
-                        </div>
+                                @if (tarea.FechaLimite.HasValue)
+                                {
+                                    <small class="text-muted d-block mb-3">
+                                        Fecha límite: @tarea.FechaLimite.Value.ToString("dd/MM/yyyy")
+                                    </small>
+                                }
 
-                        <div class="d-flex gap-2 mt-2">
-                            @* Botón eliminar *@
-                            <AppButton Text="Eliminar"
-                                       Variant="danger"
-                                       OnClick="() => AbrirModalEliminar(tarea)" />
+                                @* Marcar como lista: @onchange recibe el nuevo valor del checkbox en e.Value *@
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           id="completada-@tarea.Id"
+                                           checked="@tarea.Completada"
+                                           @onchange="e => AlternarCompletadaAsync(tarea, (bool)e.Value!)" />
+                                    <label class="form-check-label" for="completada-@tarea.Id">
+                                        @(tarea.Completada ? "Lista" : "Marcar como lista")
+                                    </label>
+                                </div>
 
-                            @* Botón actualizar: te lleva al formulario con el Id de esta tarea *@
-                            <AppButton Text="Actualizar Tarea"
-                                       Variant="secondary"
-                                       OnClick="@(() => Navigation.NavigateTo($"/tareas/editar/{tarea.Id}"))" />
+                                <div class="d-flex gap-2 mt-2">
+                                    @* Botón eliminar *@
+                                    <AppButton Text="Eliminar"
+                                               Variant="danger"
+                                               OnClick="() => AbrirModalEliminar(tarea)" />
+
+                                    @* Botón actualizar: manda la tarea al formulario lateral (modo edición) *@
+                                    <AppButton Text="Actualizar Tarea"
+                                               Variant="secondary"
+                                               OnClick="() => IniciarEdicion(tarea)" />
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
             </div>
         }
     </div>
-}
+
+    @* ===== Columna derecha: formulario lateral (crear / editar) ===== *@
+    <div class="col-12 col-lg-4">
+        @* sticky-lg-top: en pantallas grandes el formulario queda fijo mientras se hace scroll en la lista *@
+        <div class="sticky-lg-top">
+            <TaskForm TareaEnEdicion="TareaEnEdicion"
+                      OnGuardada="AlGuardarAsync"
+                      OnCancelar="CancelarEdicion" />
+        </div>
+    </div>
+</div>
 
 @if (MostrarModalEliminar && TareaSeleccionada is not null)
 {

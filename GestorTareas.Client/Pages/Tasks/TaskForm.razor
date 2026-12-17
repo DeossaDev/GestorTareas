@@ -1,41 +1,34 @@
 ﻿@*
-	===== CreateTask.razor =====
-	GestorTareas.Client/Pages/Tasks/CreateTask.razor
+	===== TaskForm.razor =====
+	GestorTareas.Client/Pages/Tasks/TaskForm.razor
 
-	Formulario para crear/editar una tarea
+	Formulario lateral reutilizable (ya NO es una pagina, no tiene @page).
+	- TareaEnEdicion == null  -> modo CREAR
+	- TareaEnEdicion != null  -> modo EDITAR (con los datos de esa tarea cargados)
+	Toda su logica va por detras (TaskForm.razor.cs)
 *@
 
-@page "/tareas/crear"
-@page "/tareas/editar/{Id:int}"
+<div class="card">
+	<div class="card-body">
+		<h2 class="h5 fw-bold mb-1">
+			@(EsEdicion ? "Editar tarea" : "Nueva tarea")
+		</h2>
 
-@*
-	Este es unicamente el formulario, toda su logica va por detras
-*@
+		<p class="text-secondary small mb-3">
+			@(EsEdicion ? "Modifica la información de la tarea seleccionada." : "Completa la información para registrar una nueva tarea.")
+		</p>
 
-<div class="mb-4">
-	<NavLink href="tareas"
-			 class="text-decoration-none text-secondary">
-		<i class="bi bi-arrow-left me-2"></i>
-	</NavLink>
+		@if (!string.IsNullOrWhiteSpace(ErrorMensaje))
+		{
+			<div class="alert alert-danger" role="alert">
+				@ErrorMensaje
+			</div>
+		}
 
-	@* 1. Título dinámico *@
-	<h1 class="h3 fw-bold mt-3 mb-2">
-		@(EsEdicion ? "Editar tarea" : "Crear tarea")
-	</h1>
-
-	@* 2. Subtítulo dinámico *@
-	<p class="text-secondary mb-0">
-		@(EsEdicion ? "Modifica la información de la tarea seleccionada." : "Completa la información para registrar una nueva tarea.")
-	</p>
-</div>
-
-<div class="row">
-	<div class="col-12 col-lg-8">
 		<div class="mb-3">
 			<label for="title" class="form-label">
 				Título
 			</label>
-			@* 3. El campo se llama Titulo en todo el proyecto *@
 			<input type="text" @bind="Titulo"
 				   id="title"
 				   class="form-control"
@@ -47,7 +40,7 @@
 				Descripción
 			</label>
 			@*
-				El @bind es similar a el name "" en Django tiene que ser identico a la propiedad de CreateTask.razor.cs()
+				El @bind es similar a el name "" en Django, tiene que ser identico a la propiedad de TaskForm.razor.cs
 			*@
 			<textarea id="description" @bind="Descripcion"
 					  class="form-control"
@@ -64,9 +57,19 @@
 				   class="form-control" />
 		</div>
 
-		@* 4. Botón dinámico y apuntando a GuardarTarea *@
-		<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear Tarea")"
-				   Variant="primary"
-				   OnClick="GuardarTarea" />
+		<div class="d-flex gap-2">
+			<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear Tarea")"
+					   Variant="primary"
+					   Disabled="@Guardando"
+					   OnClick="GuardarTarea" />
+
+			@if (EsEdicion)
+			{
+				<AppButton Text="Cancelar"
+						   Variant="secondary"
+						   Disabled="@Guardando"
+						   OnClick="CancelarEdicion" />
+			}
+		</div>
 	</div>
 </div>

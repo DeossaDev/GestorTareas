@@ -1,4 +1,5 @@
 using GestorTareas.Domain.DTOs;
+using GestorTareas.Domain.Entities;
 using GestorTareas.Client.Services;
 using Microsoft.AspNetCore.Components;
 
@@ -11,61 +12,123 @@ public partial class TaskForm
     [Inject]
     private TareaApiService TareaService { get; set; } = default!;
 
-    [Inject]
-    //Este es el Redirect de Django, funciona de la misma manera, se declara arriba y luego se puede usar normal
-    private NavigationManager Navigation { get; set; } = default!;
+    // [Parameter] = datos que el componente padre (TaskList) le pasa al formulario, como el context de un template en Django
+    // null = modo crear | con tarea = modo editar
+    [Parameter]
+    public Tarea? TareaEnEdicion { get; set; }
+
+    // EventCallback = el formulario "avisa" al padre cuando pasa algo
+    [Parameter]
+    public EventCallback OnGuardada { get; set; }
 
     [Parameter]
-    public int? Id { get; set; }
-    //Verificar si aca pasamos el Id que estamos verificando arriba
-    private bool EsEdicion => Id.HasValue;
+    public EventCallback OnCancelar { get; set; }
+
+    private bool EsEdicion => TareaEnEdicion is not null;
 
     // Propiedades conectadas con @bind a los inputs del .razor
     private string Titulo { get; set; } = string.Empty;
     private string? Descripcion { get; set; }
     private DateTime? FechaLimite { get; set; }
-    private bool Completada { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    private bool Guardando { get; set; }
+    private string? ErrorMensaje { get; set; }
+
+    // Id de la tarea cuyos datos estan cargados ahora mismo en los inputs
+    private int? _idCargado;
+
+    // Se ejecuta cada vez que el padre cambia los parametros.
+    // Solo recargamos los inputs cuando CAMBIA la tarea, para no pisar lo que el usuario esta escribiendo.
+    protected override void OnParametersSet()
     {
-        if (EsEdicion)
-        {
-            //Aca estamos buscando por un Id para editarlo
-            var TareaActual = await TareaService.ObtenerPorIdAsync(Id!.Value);
-            //Si la tarea no es null ...
-            if (TareaActual != null)
-            {
-                Titulo = TareaActual.Titulo;
-                Descripcion = TareaActual.Descripcion;
-                FechaLimite = TareaActual.FechaLimite;
-                Completada = TareaActual.Completada;
+        var idActual = TareaEnEdicion?.Id;
+        if (idActual == _idCargado)
+            return;
 
-            }
+        _idCargado = idActual;
+        ErrorMensaje = null;
+
+        if (TareaEnEdicion is null)
+        {
+            LimpiarCampos();
         }
+        else
+        {
+            Titulo = TareaEnEdicion.Titulo;
+            Descripcion = TareaEnEdicion.Descripcion;
+            FechaLimite = TareaEnEdicion.FechaLimite;
+        }
+    }
+
+    private void LimpiarCampos()
+    {
+        Titulo = string.Empty;
+        Descripcion = null;
+        FechaLimite = null;
+    }
+
+    private async Task CancelarEdicion()
+    {
+        await OnCancelar.InvokeAsync();
     }
 
     // Método conectado al OnClick del AppButton
     private async Task GuardarTarea()
     {
-        if (string.IsNullOrWhiteSpace(Titulo)) // o Nombre, según lo tengas
+        if (Guardando)
             return;
 
-        bool exito;
+        ErrorMensaje = null;
 
-        if (EsEdicion)
+        if (string.IsNullOrWhiteSpace(Titulo))
         {
-            var tareaEditada = new ActualizarTareaRequest(Titulo, Descripcion, FechaLimite, Completada);
-            exito = await TareaService.ActualizarAsync(Id!.Value, tareaEditada);
-        }
-        else
-        {
-            var nuevaTarea = new CrearTareaRequest(Titulo, Descripcion, FechaLimite);
-            exito = await TareaService.CrearAsync(nuevaTarea);
+            ErrorMensaje = "El título es obligatorio.";
+            return;
         }
 
-        if (exito)
+        Guardando = true;
+
+        try
         {
-            Navigation.NavigateTo("tareas");
+            bool exito;
+
+            if (EsEdicion)
+            {
+                // Completada se lee de la tarea actual (no de un campo copiado), porque
+                // el checkbox de la lista puede haberla cambiado mientras se edita.
+                var tareaEditada = new ActualizarTareaRequest(Titulo, Descripcion, FechaLimite, TareaEnEdicion!.Completada);
+                exito = await TareaService.ActualizarAsync(TareaEnEdicion.Id, tareaEditada);
+            }
+            else
+            {
+                var nuevaTarea = new CrearTareaRequest(Titulo, Descripcion, FechaLimite);
+                exito = await TareaService.CrearAsync(nuevaTarea);
+            }
+
+            if (!exito)
+            {
+                ErrorMensaje = "No se pudo guardar la tarea. Inténtalo nuevamente.";
+                return;
+            }
+
+            // En modo crear seguimos en "crear": se vacian los campos.
+            // En modo editar, el padre pone TareaEnEdicion en null y OnParametersSet los limpia.
+            if (!EsEdicion)
+                LimpiarCampos();
+
+            await OnGuardada.InvokeAsync();
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMensaje = "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+        }
+        catch (TaskCanceledException)
+        {
+            ErrorMensaje = "La solicitud tardó demasiado. Inténtalo nuevamente.";
+        }
+        finally
+        {
+            Guardando = false;
         }
     }
 }

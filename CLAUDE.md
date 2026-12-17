@@ -17,7 +17,7 @@ GestorTareas/
   GestorTareas.Domain/          Reglas de negocio puras
   GestorTareas.Infrastructure/  Acceso a datos con Dapper + Microsoft.Data.Sqlite
   database/                     Scripts SQL manuales (sin migraciones automaticas)
-  tests/GestorTareas.Tests/     xUnit
+  GestorTareas.Tests/           xUnit (en la raiz, junto a los demas proyectos)
   docs/
 ```
 
@@ -42,9 +42,21 @@ GestorTareas/
 
 ## Estado
 
-Esqueleto compilando. Sin logica de negocio ni pantallas. La logica la escribe el usuario a mano; Claude guia con instrucciones y revisa.
+CRUD completo implementado: visualizar, crear, editar, eliminar y marcar como lista. API (Minimal APIs en `Program.cs` de Web) y UI (Client) funcionando. Tests xUnit del repositorio solo cubren `CambiarEstadoAsync`.
+
+Pendiente: filtros en la lista (la API ya acepta `busqueda` y `completada`, la UI no los usa), mas tests, validacion de datos en el servidor, borrar la sobrecarga muerta `ObtenerTodasAsync(string, object)` de `ITareaRepository`/`TareaRepository`, y scripts en `database/` (hoy la tabla se crea desde el codigo del repositorio).
 
 `docs/diseno-gestor-tareas.md` y `docs/superpowers/plans/` describen la version anterior (MVC + EF Core) y estan desactualizados respecto a esta arquitectura.
+
+## Pantalla unica
+
+Solo hay una pagina: `Pages/Tasks/TaskList.razor` en `@page "/"` (no existe `Home` ni las rutas `/tareas`, `/tareas/crear`, `/tareas/editar/{id}`).
+
+- Izquierda: listado de tareas con sus acciones (marcar como lista, actualizar, eliminar).
+- Derecha: formulario lateral `Pages/Tasks/TaskForm.razor`, que es un componente (sin `@page`). Modo crear por defecto; "Actualizar Tarea" le pasa la tarea por el parametro `TareaEnEdicion` y pasa a modo edicion. Avisa a la lista con `OnGuardada` y `OnCancelar`.
+- No volver a separar crear/editar en rutas propias.
+
+Endpoints: `GET /api/tareas`, `GET /api/tareas/{id}`, `POST /api/tareas`, `PUT /api/tareas/{id}`, `PATCH /api/tareas/{id}/estado`, `DELETE /api/tareas/{id}`.
 
 ## UX de eliminación
 

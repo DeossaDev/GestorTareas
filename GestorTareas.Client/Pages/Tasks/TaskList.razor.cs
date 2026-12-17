@@ -8,11 +8,12 @@ public partial class TaskList
 {
     [Inject]
     private TareaApiService TareaService { get; set; } = default!;
-    [Inject]
-    private NavigationManager Navigation { get; set; } = default!;
 
     private List<Tarea> Tareas { get; set; } = [];
     private bool Cargando { get; set; } = true;
+
+    // Tarea que se esta editando en el formulario lateral (null = el formulario esta en modo crear)
+    private Tarea? TareaEnEdicion { get; set; }
 
     // Estado del proceso de eliminación
     private Tarea? TareaSeleccionada { get; set; }
@@ -27,6 +28,25 @@ public partial class TaskList
     {
         Tareas = await TareaService.ObtenerTodasAsync();
         Cargando = false;
+    }
+
+    // "Actualizar Tarea": manda la tarea al formulario lateral, que pasa a modo edicion
+    private void IniciarEdicion(Tarea tarea)
+    {
+        TareaEnEdicion = tarea;
+    }
+
+    // El formulario avisa que el usuario cancelo la edicion: vuelve a modo crear
+    private void CancelarEdicion()
+    {
+        TareaEnEdicion = null;
+    }
+
+    // El formulario avisa que guardo (crear o editar): vuelve a modo crear y recarga la lista
+    private async Task AlGuardarAsync()
+    {
+        TareaEnEdicion = null;
+        Tareas = await TareaService.ObtenerTodasAsync();
     }
 
     // Actualiza la tarjeta al instante y revierte el cambio si el servidor falla
@@ -89,9 +109,13 @@ public partial class TaskList
 
             if (!eliminada)
             {
-                ErrorEliminacion = "No se pudo eliminar la tarea. Es posibvle que ya no exista.";
+                ErrorEliminacion = "No se pudo eliminar la tarea. Es posible que ya no exista.";
                 return;
             }
+
+            // Si se elimino la tarea que se estaba editando, el formulario vuelve a modo crear
+            if (TareaEnEdicion?.Id == TareaSeleccionada.Id)
+                TareaEnEdicion = null;
 
             Tareas.Remove(TareaSeleccionada);
             MostrarModalEliminar = false;
@@ -103,7 +127,7 @@ public partial class TaskList
         }
         catch (TaskCanceledException)
         {
-            ErrorEliminacion = "La solucitud tardó demasiado. Inténtalo nuevamente.";
+            ErrorEliminacion = "La solicitud tardó demasiado. Inténtalo nuevamente.";
         }
         finally
         {
