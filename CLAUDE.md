@@ -46,6 +46,10 @@ Esqueleto compilando. Sin logica de negocio ni pantallas. La logica la escribe e
 
 `docs/diseno-gestor-tareas.md` y `docs/superpowers/plans/` describen la version anterior (MVC + EF Core) y estan desactualizados respecto a esta arquitectura.
 
+## UX de eliminación
+
+La eliminación se confirma con una alerta/diálogo sobre el listado de tareas. No crear una ruta ni una vista completa separada para confirmar el borrado; solo ejecutar la eliminación tras confirmar.
+
 ## Comandos
 
 - Compilar: `dotnet build`

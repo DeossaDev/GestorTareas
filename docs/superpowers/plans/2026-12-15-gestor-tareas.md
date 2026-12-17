@@ -1,5 +1,7 @@
 # Gestor de Tareas Implementation Plan
 
+> **Plan histórico, no aplicable a la arquitectura vigente:** fue escrito para MVC + EF Core y queda supersedido por `AGENTS.md` / `README.md`. Su paso MVC de confirmación en una vista `Eliminar.cshtml` no describe la UX actual: eliminar se confirma con una alerta desde el listado, sin página separada.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** CRUD de Tareas en ASP.NET Core MVC con Clean Architecture, explicado paso a paso contra Django.

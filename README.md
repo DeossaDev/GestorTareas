@@ -8,7 +8,7 @@ Aplicación web de gestión de tareas construida en **C# / .NET** bajo un enfoqu
   1. **Listado de Tareas (`/tareas`):** Tabla con filtro por título, filtro por estado (*Todas / Pendientes / Completadas*), checkbox de completado rápido y botones de acción.
   2. **Crear Tarea (`/tareas/crear`):** Formulario con Título (`*`), Descripción y Fecha Límite.
   3. **Editar Tarea (`/tareas/editar/{id:int}`):** Formulario precargado con los datos de la tarea + checkbox *Marcar como completada*.
-  4. **Eliminar Tarea (`/tareas/eliminar/{id:int}`):** Vista de confirmación previa antes del borrado definitivo.
+  4. **Eliminar Tarea:** alerta de confirmación (modal/diálogo) sobre el listado; no navega a una página ni crea una vista independiente. Solo se borra definitivamente al confirmar.
  
 ---
  
