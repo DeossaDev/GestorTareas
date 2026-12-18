@@ -1,5 +1,7 @@
 # Gestor de Tareas: CRUD en .NET con Clean Architecture (para quien viene de Django)
 
+> **Documento histórico, desactualizado:** describe una versión anterior con MVC + Razor + EF Core. La arquitectura vigente está en `AGENTS.md` y `README.md`. En la UX vigente, eliminar se confirma mediante una alerta sobre el listado; no existe una vista/ruta separada de eliminación.
+
 ## Intención
 Aprender el backend de .NET relacionando cada pieza con su equivalente en Django. Un CRUD pequeño, con lo básico, hecho a mano para entender qué pasa en cada capa.
 
@@ -61,7 +63,7 @@ Listar(filtro estado, texto), ObtenerPorId, Crear, Actualizar, Completar, Elimin
 ## Pantallas
 - `/Tareas`: tabla con filtros (estado, búsqueda) y botones por fila.
 - `/Tareas/Crear`, `/Tareas/Editar/5`: formulario con validación.
-- `/Tareas/Eliminar/5`: confirmación.
+- Eliminar desde el listado: alerta de confirmación en contexto (modal/diálogo); confirmar ejecuta el borrado y cancelar cierra la alerta. No se navega a `/Tareas/Eliminar/5` ni se crea una vista completa separada.
 - Mensaje de éxito tras cada operación (TempData).
 
 ## Orden de construcción (cada paso explicado con su equivalente en Django)

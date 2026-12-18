@@ -1,72 +1,71 @@
 ﻿@*
-	===== CreateTask.razor =====
-	GestorTareas.Client/Pages/Tasks/CreateTask.razor
+	===== TaskForm.razor =====
+	GestorTareas.Client/Pages/Tasks/TaskForm.razor
 
-	Formulario para crear/editar una tarea
+	Formulario lateral reutilizable (ya NO es una pagina, no tiene @page).
+	- TareaEnEdicion == null  -> modo CREAR
+	- TareaEnEdicion != null  -> modo EDITAR (con los datos de esa tarea cargados)
+	Toda su logica va por detras (TaskForm.razor.cs)
+	Estilos: design.css (card, card-head, fields, field, field-error, actions, btn). Un solo boton principal. (R-66)
 *@
 
-@page "/tareas/crear"
-@page "/tareas/editar/{Id:int}"
+<section class="card" aria-labelledby="formulario-titulo">
+	<div class="card-head">
+		<div>
+			<h2 id="formulario-titulo">@(EsEdicion ? "Editar tarea" : "Nueva tarea")</h2>
+			<p>@(EsEdicion ? "Modifica los datos de la tarea seleccionada." : "Completa los datos para registrar una tarea.")</p>
+		</div>
+	</div>
 
-@*
-	Este es unicamente el formulario, toda su logica va por detras
-*@
-
-<div class="mb-4">
-	<NavLink href="tareas"
-			 class="text-decoration-none text-secondary">
-		<i class="bi bi-arrow-left me-2"></i>
-	</NavLink>
-
-	@* 1. Título dinámico *@
-	<h1 class="h3 fw-bold mt-3 mb-2">
-		@(EsEdicion ? "Editar tarea" : "Crear tarea")
-	</h1>
-
-	@* 2. Subtítulo dinámico *@
-	<p class="text-secondary mb-0">
-		@(EsEdicion ? "Modifica la información de la tarea seleccionada." : "Completa la información para registrar una nueva tarea.")
-	</p>
-</div>
-
-<div class="row">
-	<div class="col-12 col-lg-8">
-		<div class="mb-3">
-			<label for="title" class="form-label">
-				Título
-			</label>
-			@* 3. El campo se llama Titulo en todo el proyecto *@
-			<input type="text" @bind="Titulo"
-				   id="title"
-				   class="form-control"
-				   placeholder="Ej. Dejar de Cacorrear" />
+	@* Una sola columna: el panel es angosto. Etiqueta siempre visible (R-64) *@
+	<div class="fields">
+		<div class="field is-wide @(ErrorTitulo is not null ? "is-invalid" : "")">
+			<label for="titulo">Título</label>
+			@*
+				El @bind es similar a el name "" en Django, tiene que ser identico a la propiedad de TaskForm.razor.cs
+				oninput: la propiedad se actualiza mientras se escribe, sin esperar a que el campo pierda el foco.
+			*@
+			<input id="titulo"
+				   type="text"
+				   @ref="_tituloInput"
+				   @bind="Titulo"
+				   @bind:event="oninput"
+				   aria-invalid="@(ErrorTitulo is not null ? "true" : null)"
+				   aria-describedby="@(ErrorTitulo is not null ? "titulo-error" : null)"
+				   placeholder="Ej. Preparar el informe semanal" />
+			@if (ErrorTitulo is not null)
+			{
+				<p class="field-error" id="titulo-error">@ErrorTitulo</p>
+			}
 		</div>
 
-		<div class="mb-3">
-			<label for="description" class="form-label">
-				Descripción
-			</label>
-			@*
-				El @bind es similar a el name "" en Django tiene que ser identico a la propiedad de CreateTask.razor.cs()
-			*@
-			<textarea id="description" @bind="Descripcion"
-					  class="form-control"
+		<div class="field is-wide">
+			<label for="descripcion">Descripción (opcional)</label>
+			<textarea id="descripcion"
+					  @bind="Descripcion"
 					  rows="4"
 					  placeholder="Describe brevemente la tarea..."></textarea>
 		</div>
 
-		<div class="mb-3">
-			<label for="deadline" class="form-label">
-				Fecha límite
-			</label>
-			<input type="date" @bind="FechaLimite"
-				   id="deadline"
-				   class="form-control" />
+		<div class="field is-wide">
+			<label for="fecha-limite">Fecha límite (opcional)</label>
+			<input id="fecha-limite" type="date" @bind="FechaLimite" />
 		</div>
+	</div>
 
-		@* 4. Botón dinámico y apuntando a GuardarTarea *@
-		<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear Tarea")"
+	@* Acciones abajo a la derecha: primero la secundaria, luego la principal (R-66) *@
+	<div class="actions acciones-form">
+		@if (EsEdicion)
+		{
+			<AppButton Text="Cancelar"
+					   Variant="neutral"
+					   Disabled="@Guardando"
+					   OnClick="CancelarEdicion" />
+		}
+
+		<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear tarea")"
 				   Variant="primary"
+				   Disabled="@Guardando"
 				   OnClick="GuardarTarea" />
 	</div>
-</div>
+</section>

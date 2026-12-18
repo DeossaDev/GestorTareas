@@ -1,23 +1,23 @@
 ﻿@*
-    ===== AppButton.blazor =====
-    Botón reutilizable para:
-    - Formularios
-    - Etc, jajaja
+    ===== AppButton =====
+    Boton reutilizable con las clases de design.css (btn, is-neutral, is-outline, is-soft).
+    Variant: primary (accion principal, una por vista) | neutral | outline | soft. (R-66)
 *@
 
 @* Construcción HTML del botón *@
 <button type="@Type"
-		class="@($"btn btn-{Variant}")"
-		disabled="@Disabled"
-		@onclick="OnClick">
+        class="@Clases"
+        disabled="@Disabled"
+        @attributes="Atributos"
+        @onclick="OnClick">
 
     @* Contenido personalizado *@
-	@if (ChildContent is not null)
-	{
-		@ChildContent
-	}
-	else
-	{
-		@Text
-	}
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+    else
+    {
+        @Text
+    }
 </button>

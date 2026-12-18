@@ -19,11 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\GestorTareas.Domain\GestorTareas.Domain.csproj" />
-    <ProjectReference Include="..\..\GestorTareas.Application\GestorTareas.Application.csproj" />
-    <ProjectReference Include="..\..\GestorTareas.Infrastructure\GestorTareas.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\GestorTareas.Client\GestorTareas.Client.csproj" />
-    <ProjectReference Include="..\..\GestorTareas.Web\GestorTareas.Web.csproj" />
+    <ProjectReference Include="..\GestorTareas.Domain\GestorTareas.Domain.csproj" />
+    <ProjectReference Include="..\GestorTareas.Application\GestorTareas.Application.csproj" />
+    <ProjectReference Include="..\GestorTareas.Infrastructure\GestorTareas.Infrastructure.csproj" />
+    <ProjectReference Include="..\GestorTareas.Client\GestorTareas.Client.csproj" />
+    <ProjectReference Include="..\GestorTareas.Web\GestorTareas.Web.csproj" />
   </ItemGroup>
 
 </Project>

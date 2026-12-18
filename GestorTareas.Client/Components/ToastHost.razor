@@ -1,0 +1,52 @@
+@*
+    ===== ToastHost =====
+    Pinta los avisos breves de ToastService. Se coloca una sola vez en MainLayout.
+    - Dura 4 s, sin acciones. Se detiene con el puntero o el foco. (R-41)
+    - El texto dice que paso y que hacer; el tipo va en el icono y en el texto, no solo en el color. (R-06)
+    Estilos: design.css (toast-container, toast, toast-icon, toast-message, toast-close)
+*@
+
+@using GestorTareas.Client.Services
+
+<div class="toast-container">
+    @foreach (var toast in Toasts)
+    {
+        <div class="toast @(toast.Mensaje.Tipo == ToastTipo.Exito ? "is-success" : "is-error") @(toast.Saliendo ? "is-leaving" : "")"
+             role="@(toast.Mensaje.Tipo == ToastTipo.Error ? "alert" : "status")"
+             @key="toast.Mensaje.Id"
+             @onmouseenter="() => Pausar(toast)"
+             @onmouseleave="() => Reanudar(toast)"
+             @onfocusin="() => Pausar(toast)"
+             @onfocusout="() => Reanudar(toast)">
+
+            @if (toast.Mensaje.Tipo == ToastTipo.Exito)
+            {
+                <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M8 12.5l3 3 5-6" />
+                </svg>
+            }
+            else
+            {
+                <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 7.5v5.5M12 16.5h.01" />
+                </svg>
+            }
+
+            <p class="toast-message">@toast.Mensaje.Texto</p>
+
+            <button type="button"
+                    class="toast-close"
+                    aria-label="Cerrar aviso"
+                    @onclick="() => CerrarAsync(toast)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
+        </div>
+    }
+</div>

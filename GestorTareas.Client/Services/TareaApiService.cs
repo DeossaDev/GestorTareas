@@ -36,4 +36,16 @@ public class TareaApiService
         return await _http.GetFromJsonAsync<TareaDto>($"api/tareas/{id}");
     }
 
+
+    public async Task<bool> CambiarEstadoAsync(int id, bool completada)
+    {
+        var respuesta = await _http.PatchAsJsonAsync($"api/tareas/{id}/estado", new CambiarEstadoRequest(completada));
+        return respuesta.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> EliminarAsync(int id)
+    {
+        var respuesta = await _http.DeleteAsync($"api/tareas/{id}");
+        return respuesta.IsSuccessStatusCode;
+    }
 }
