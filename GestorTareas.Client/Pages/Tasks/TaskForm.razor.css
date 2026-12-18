@@ -1,0 +1,10 @@
+/* Texto de ejemplo con contraste suficiente en ambos temas (el gris por defecto del navegador no llega a 4,5:1 en oscuro) */
+.field input::placeholder,
+.field textarea::placeholder {
+    color: var(--nx-muted);
+}
+
+/* Separa las acciones de los campos (R-31: bloques separados 1,25 rem) */
+.acciones-form {
+    margin-top: 1.25rem;
+}

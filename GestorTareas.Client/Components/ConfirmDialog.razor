@@ -1,0 +1,60 @@
+@*
+    ===== ConfirmDialog =====
+    Confirmacion antes de una accion sin vuelta atras. Dice la consecuencia. (R-42, R-63)
+    - El foco entra al boton "Cancelar" (la opcion segura), Esc cierra y el foco vuelve a quien abrio. (R-68)
+    - Un solo boton principal: el que confirma. (R-66)
+    Estilos: design.css (dialog-backdrop, dialog, dialog-head, dialog-close, dialog-text, dialog-actions)
+*@
+
+@if (Visible)
+{
+    <div class="dialog-backdrop" @onclick="CancelarAsync"></div>
+
+    <div class="dialog"
+         role="alertdialog"
+         aria-modal="true"
+         aria-labelledby="dialogo-titulo"
+         aria-describedby="dialogo-mensaje"
+         @ref="_dialogo"
+         @onkeydown="AlPresionarTeclaAsync">
+
+        <div class="dialog-head">
+            <h2 id="dialogo-titulo">@Title</h2>
+
+            <button type="button"
+                    class="dialog-close cerrar"
+                    aria-label="Cerrar"
+                    disabled="@Busy"
+                    @onclick="CancelarAsync">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="dialog-text" id="dialogo-mensaje">
+            @ChildContent
+        </div>
+
+        @* Si falla, el error queda dentro de la ventana, que sigue abierta, y dice que hacer (R-80) *@
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <p class="field-error" role="alert">@ErrorMessage</p>
+        }
+
+        @* Acciones abajo a la derecha: primero la secundaria, luego la principal (R-66) *@
+        <div class="dialog-actions">
+            <AppButton Text="Cancelar"
+                       Variant="neutral"
+                       Disabled="@Busy"
+                       data-foco-inicial="true"
+                       OnClick="CancelarAsync" />
+
+            <AppButton Text="@(Busy ? BusyText : ConfirmText)"
+                       Variant="primary"
+                       Disabled="@Busy"
+                       OnClick="ConfirmarAsync" />
+        </div>
+    </div>
+}

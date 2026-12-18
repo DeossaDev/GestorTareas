@@ -1,0 +1,7 @@
+/* El boton de cerrar de design.css es pequeño: se amplia al minimo tactil de 2,75 rem (R-04) */
+.cerrar {
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+}

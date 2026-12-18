@@ -1,0 +1,4 @@
+/* Los avisos salen debajo de la barra superior para no tapar el boton de tema ni la marca */
+.toast-container {
+    top: var(--app-content-offset);
+}

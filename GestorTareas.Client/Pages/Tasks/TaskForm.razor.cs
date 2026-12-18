@@ -12,6 +12,10 @@ public partial class TaskForm
     [Inject]
     private TareaApiService TareaService { get; set; } = default!;
 
+    // Avisos breves de exito/error (toast)
+    [Inject]
+    private ToastService Toast { get; set; } = default!;
+
     // [Parameter] = datos que el componente padre (TaskList) le pasa al formulario, como el context de un template en Django
     // null = modo crear | con tarea = modo editar
     [Parameter]
@@ -32,7 +36,12 @@ public partial class TaskForm
     private DateTime? FechaLimite { get; set; }
 
     private bool Guardando { get; set; }
-    private string? ErrorMensaje { get; set; }
+
+    // Error de un dato: va junto al campo que lo provoca (R-60)
+    private string? ErrorTitulo { get; set; }
+
+    // Referencia al input para devolverle el foco cuando falta el titulo
+    private ElementReference _tituloInput;
 
     // Id de la tarea cuyos datos estan cargados ahora mismo en los inputs
     private int? _idCargado;
@@ -46,7 +55,7 @@ public partial class TaskForm
             return;
 
         _idCargado = idActual;
-        ErrorMensaje = null;
+        ErrorTitulo = null;
 
         if (TareaEnEdicion is null)
         {
@@ -78,11 +87,12 @@ public partial class TaskForm
         if (Guardando)
             return;
 
-        ErrorMensaje = null;
+        ErrorTitulo = null;
 
         if (string.IsNullOrWhiteSpace(Titulo))
         {
-            ErrorMensaje = "El título es obligatorio.";
+            ErrorTitulo = "El título es obligatorio. Escribe un nombre para la tarea.";
+            await _tituloInput.FocusAsync();
             return;
         }
 
@@ -105,26 +115,30 @@ public partial class TaskForm
                 exito = await TareaService.CrearAsync(nuevaTarea);
             }
 
+            // La pantalla sigue siendo util: el error va en un toast que dice que hacer (R-59)
             if (!exito)
             {
-                ErrorMensaje = "No se pudo guardar la tarea. Inténtalo nuevamente.";
+                Toast.Error("No se pudo guardar la tarea. Revisa los datos e inténtalo nuevamente.");
                 return;
             }
 
+            var eraEdicion = EsEdicion;
+
             // En modo crear seguimos en "crear": se vacian los campos.
             // En modo editar, el padre pone TareaEnEdicion en null y OnParametersSet los limpia.
-            if (!EsEdicion)
+            if (!eraEdicion)
                 LimpiarCampos();
 
+            Toast.Exito(eraEdicion ? "Cambios guardados." : "Tarea creada.");
             await OnGuardada.InvokeAsync();
         }
         catch (HttpRequestException)
         {
-            ErrorMensaje = "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+            Toast.Error("No se pudo conectar con el servidor. Inténtalo nuevamente.");
         }
         catch (TaskCanceledException)
         {
-            ErrorMensaje = "La solicitud tardó demasiado. Inténtalo nuevamente.";
+            Toast.Error("La solicitud tardó demasiado. Inténtalo nuevamente.");
         }
         finally
         {

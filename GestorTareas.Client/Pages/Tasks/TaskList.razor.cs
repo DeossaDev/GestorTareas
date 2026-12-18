@@ -1,3 +1,4 @@
+using System.Text.Json;
 using GestorTareas.Client.Services;
 using GestorTareas.Domain.Entities;
 using Microsoft.AspNetCore.Components;
@@ -9,8 +10,15 @@ public partial class TaskList
     [Inject]
     private TareaApiService TareaService { get; set; } = default!;
 
+    // Avisos breves de exito/error (toast)
+    [Inject]
+    private ToastService Toast { get; set; } = default!;
+
     private List<Tarea> Tareas { get; set; } = [];
     private bool Cargando { get; set; } = true;
+
+    // No cargo la informacion principal: se muestra la vista de error con "Reintentar" (R-47)
+    private bool ErrorCarga { get; set; }
 
     // Tarea que se esta editando en el formulario lateral (null = el formulario esta en modo crear)
     private Tarea? TareaEnEdicion { get; set; }
@@ -19,18 +27,53 @@ public partial class TaskList
     private Tarea? TareaSeleccionada { get; set; }
     private bool MostrarModalEliminar { get; set; }
     private bool Eliminando { get; set; }
-    private String? ErrorEliminacion { get; set; }
+    private string? ErrorEliminacion { get; set; }
 
-    // Error al marcar/desmarcar una tarea como lista
-    private string? ErrorEstado { get; set; }
+    // Texto del encabezado de la tarjeta: "4 tareas · 1 lista"
+    private string Resumen
+    {
+        get
+        {
+            var total = Tareas.Count;
+            var listas = Tareas.Count(t => t.Completada);
+
+            if (total == 0)
+                return "Sin tareas registradas";
+
+            var tareas = total == 1 ? "1 tarea" : $"{total} tareas";
+            var estado = listas == 1 ? "1 lista" : $"{listas} listas";
+            return $"{tareas} · {estado}";
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
-        Tareas = await TareaService.ObtenerTodasAsync();
-        Cargando = false;
+        await CargarAsync();
     }
 
-    // "Actualizar Tarea": manda la tarea al formulario lateral, que pasa a modo edicion
+    // Carga el listado. Si falla, la pantalla muestra el error y el boton "Reintentar"
+    private async Task CargarAsync()
+    {
+        Cargando = true;
+        ErrorCarga = false;
+
+        try
+        {
+            Tareas = await TareaService.ObtenerTodasAsync();
+        }
+        // Sin conexion, tiempo agotado, o el servidor respondio algo que no es JSON (por ejemplo,
+        // si se abre solo el Client y no el Web)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
+        {
+            ErrorCarga = true;
+        }
+        finally
+        {
+            Cargando = false;
+        }
+    }
+
+    // "Editar": manda la tarea al formulario lateral, que pasa a modo edicion
     private void IniciarEdicion(Tarea tarea)
     {
         TareaEnEdicion = tarea;
@@ -46,13 +89,24 @@ public partial class TaskList
     private async Task AlGuardarAsync()
     {
         TareaEnEdicion = null;
-        Tareas = await TareaService.ObtenerTodasAsync();
+
+        try
+        {
+            Tareas = await TareaService.ObtenerTodasAsync();
+        }
+        catch (HttpRequestException)
+        {
+            Toast.Error("La tarea se guardó, pero no se pudo actualizar la lista. Recarga la página.");
+        }
+        catch (TaskCanceledException)
+        {
+            Toast.Error("La tarea se guardó, pero no se pudo actualizar la lista. Recarga la página.");
+        }
     }
 
-    // Actualiza la tarjeta al instante y revierte el cambio si el servidor falla
+    // Actualiza la fila al instante y revierte el cambio si el servidor falla
     private async Task AlternarCompletadaAsync(Tarea tarea, bool completada)
     {
-        ErrorEstado = null;
         var anterior = tarea.Completada;
         tarea.Completada = completada;
 
@@ -63,18 +117,18 @@ public partial class TaskList
             if (!cambiada)
             {
                 tarea.Completada = anterior;
-                ErrorEstado = "No se pudo cambiar el estado de la tarea. Es posible que ya no exista.";
+                Toast.Error("No se pudo cambiar el estado de la tarea. Es posible que ya no exista; recarga la página.");
             }
         }
         catch (HttpRequestException)
         {
             tarea.Completada = anterior;
-            ErrorEstado = "No se pudo conectar con el servidor. Inténtalo nuevamente.";
+            Toast.Error("No se pudo conectar con el servidor. Inténtalo nuevamente.");
         }
         catch (TaskCanceledException)
         {
             tarea.Completada = anterior;
-            ErrorEstado = "La solicitud tardó demasiado. Inténtalo nuevamente.";
+            Toast.Error("La solicitud tardó demasiado. Inténtalo nuevamente.");
         }
     }
 
@@ -85,7 +139,7 @@ public partial class TaskList
         MostrarModalEliminar = true;
     }
 
-    private async Task CancelarEliminacion()
+    private void CancelarEliminacion()
     {
         if (Eliminando)
             return;
@@ -109,7 +163,7 @@ public partial class TaskList
 
             if (!eliminada)
             {
-                ErrorEliminacion = "No se pudo eliminar la tarea. Es posible que ya no exista.";
+                ErrorEliminacion = "No se pudo eliminar la tarea. Es posible que ya no exista; cierra esta ventana y recarga la página.";
                 return;
             }
 
@@ -120,6 +174,7 @@ public partial class TaskList
             Tareas.Remove(TareaSeleccionada);
             MostrarModalEliminar = false;
             TareaSeleccionada = null;
+            Toast.Exito("Tarea eliminada.");
         }
         catch (HttpRequestException)
         {

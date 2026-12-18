@@ -6,70 +6,66 @@
 	- TareaEnEdicion == null  -> modo CREAR
 	- TareaEnEdicion != null  -> modo EDITAR (con los datos de esa tarea cargados)
 	Toda su logica va por detras (TaskForm.razor.cs)
+	Estilos: design.css (card, card-head, fields, field, field-error, actions, btn). Un solo boton principal. (R-66)
 *@
 
-<div class="card">
-	<div class="card-body">
-		<h2 class="h5 fw-bold mb-1">
-			@(EsEdicion ? "Editar tarea" : "Nueva tarea")
-		</h2>
-
-		<p class="text-secondary small mb-3">
-			@(EsEdicion ? "Modifica la información de la tarea seleccionada." : "Completa la información para registrar una nueva tarea.")
-		</p>
-
-		@if (!string.IsNullOrWhiteSpace(ErrorMensaje))
-		{
-			<div class="alert alert-danger" role="alert">
-				@ErrorMensaje
-			</div>
-		}
-
-		<div class="mb-3">
-			<label for="title" class="form-label">
-				Título
-			</label>
-			<input type="text" @bind="Titulo"
-				   id="title"
-				   class="form-control"
-				   placeholder="Ej. Dejar de Cacorrear" />
+<section class="card" aria-labelledby="formulario-titulo">
+	<div class="card-head">
+		<div>
+			<h2 id="formulario-titulo">@(EsEdicion ? "Editar tarea" : "Nueva tarea")</h2>
+			<p>@(EsEdicion ? "Modifica los datos de la tarea seleccionada." : "Completa los datos para registrar una tarea.")</p>
 		</div>
+	</div>
 
-		<div class="mb-3">
-			<label for="description" class="form-label">
-				Descripción
-			</label>
+	@* Una sola columna: el panel es angosto. Etiqueta siempre visible (R-64) *@
+	<div class="fields">
+		<div class="field is-wide @(ErrorTitulo is not null ? "is-invalid" : "")">
+			<label for="titulo">Título</label>
 			@*
 				El @bind es similar a el name "" en Django, tiene que ser identico a la propiedad de TaskForm.razor.cs
+				oninput: la propiedad se actualiza mientras se escribe, sin esperar a que el campo pierda el foco.
 			*@
-			<textarea id="description" @bind="Descripcion"
-					  class="form-control"
+			<input id="titulo"
+				   type="text"
+				   @ref="_tituloInput"
+				   @bind="Titulo"
+				   @bind:event="oninput"
+				   aria-invalid="@(ErrorTitulo is not null ? "true" : null)"
+				   aria-describedby="@(ErrorTitulo is not null ? "titulo-error" : null)"
+				   placeholder="Ej. Preparar el informe semanal" />
+			@if (ErrorTitulo is not null)
+			{
+				<p class="field-error" id="titulo-error">@ErrorTitulo</p>
+			}
+		</div>
+
+		<div class="field is-wide">
+			<label for="descripcion">Descripción (opcional)</label>
+			<textarea id="descripcion"
+					  @bind="Descripcion"
 					  rows="4"
 					  placeholder="Describe brevemente la tarea..."></textarea>
 		</div>
 
-		<div class="mb-3">
-			<label for="deadline" class="form-label">
-				Fecha límite
-			</label>
-			<input type="date" @bind="FechaLimite"
-				   id="deadline"
-				   class="form-control" />
-		</div>
-
-		<div class="d-flex gap-2">
-			<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear Tarea")"
-					   Variant="primary"
-					   Disabled="@Guardando"
-					   OnClick="GuardarTarea" />
-
-			@if (EsEdicion)
-			{
-				<AppButton Text="Cancelar"
-						   Variant="secondary"
-						   Disabled="@Guardando"
-						   OnClick="CancelarEdicion" />
-			}
+		<div class="field is-wide">
+			<label for="fecha-limite">Fecha límite (opcional)</label>
+			<input id="fecha-limite" type="date" @bind="FechaLimite" />
 		</div>
 	</div>
-</div>
+
+	@* Acciones abajo a la derecha: primero la secundaria, luego la principal (R-66) *@
+	<div class="actions acciones-form">
+		@if (EsEdicion)
+		{
+			<AppButton Text="Cancelar"
+					   Variant="neutral"
+					   Disabled="@Guardando"
+					   OnClick="CancelarEdicion" />
+		}
+
+		<AppButton Text="@(EsEdicion ? "Guardar cambios" : "Crear tarea")"
+				   Variant="primary"
+				   Disabled="@Guardando"
+				   OnClick="GuardarTarea" />
+	</div>
+</section>

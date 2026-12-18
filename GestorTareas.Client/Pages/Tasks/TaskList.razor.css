@@ -1,0 +1,96 @@
+/*
+ * Estilos propios de la pantalla unica. Solo lo que design.css no cubre, siempre con tokens --nx-*. (R-15, R-85)
+ */
+
+/* ---------- Fila de tarea ---------- */
+
+/* design.css define .row con 3 columnas: contenido | estado | acciones */
+.tarea-check {
+    flex: none;
+    justify-content: center;
+    min-width: 2.75rem;
+}
+
+/* Fechas con cifras de ancho fijo (R-27) */
+.tarea-fecha {
+    font-variant-numeric: tabular-nums;
+}
+
+.tarea-acciones {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Tarea lista: titulo tachado y atenuado. El estado tambien va en texto (pastilla "Lista"). */
+.tarea.is-completada .row-text strong {
+    color: var(--nx-muted);
+    text-decoration: line-through;
+}
+
+/* Esqueleto de carga: la fila solo lleva el contenido */
+.esqueleto {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Tarjeta del listado ---------- */
+
+.listado {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ---------- Adaptacion ---------- */
+
+/* Hasta 600 px: filas compactas y botones a todo el ancho (R-75) */
+@media (max-width: 600px) {
+    .tarea {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 0.6rem;
+    }
+
+    /* La pastilla ocupa solo lo que necesita su texto, no todo el ancho */
+    .tarea .status-pill {
+        justify-self: start;
+    }
+
+    .tarea-acciones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tarea-acciones ::deep .btn {
+        width: 100%;
+    }
+}
+
+/*
+ * Pantallas anchas (master-detail en dos columnas): el encabezado queda fijo y se desplaza
+ * solo la lista. (R-37) Debajo de 1100 px la pagina se apila y se desplaza completa.
+ */
+@media (min-width: 1101px) {
+    .pagina {
+        grid-template-rows: auto minmax(0, 1fr);
+        height: calc(100dvh - var(--app-content-offset) - var(--app-shell-gutter) - 1rem);
+    }
+
+    .tablero {
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    .listado {
+        min-height: 0;
+    }
+
+    .listado-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .panel-form {
+        max-height: 100%;
+        overflow-y: auto;
+    }
+}
